@@ -27,6 +27,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   setupAuth(app);
 
+  // SnapLink Signup
+  app.post("/api/snaplink/signup", async (req, res) => {
+    const { email, username, password } = req.body;
+
+    const existingUser = await storage.getUserByUsername(username);
+    if (existingUser) {
+      return res.status(400).send("Username already exists");
+    }
+
+    const existingEmail = await storage.getUserByEmail(email);
+    if (existingEmail) {
+      return res.status(400).send("Email already in use");
+    }
+
+    const user = await storage.createUser({
+      email,
+      username,
+      password: await hashPassword(password),
+      role: 'snaplink',
+    });
+
+    res.status(201).json(user);
+  });
+
+  // SnapLink Onboarding
+  app.post("/api/snaplink/onboarding", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.sendStatus(401);
+    }
+
+    const { displayName, bio, age } = req.body;
+    const userId = req.user.id;
+
+    const profile = await storage.createSnapLinkProfile({
+      userId,
+      displayName,
+      bio,
+      age,
+    });
+
+    res.status(201).json(profile);
+  });
+
   // User Management Routes
   app.post("/api/users", async (req, res) => {
     if (!req.isAuthenticated() || !req.user.isAdmin) {

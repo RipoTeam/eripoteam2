@@ -16,12 +16,18 @@ import UserTasksPage from "@/pages/user/tasks-page";
 import UserWarningsPage from "@/pages/user/warnings-page";
 import UserBansPage from "@/pages/user/bans-page";
 import SettingsPage from "@/pages/settings-page";
+import SnapLinkHomePage from "@/pages/snaplink-home-page";
+import SnapLinkSignupPage from "@/pages/snaplink-signup-page";
+import SnapLinkOnboardingPage from "@/pages/snaplink-onboarding-page";
 
 function Router() {
   return (
     <Switch>
       <ProtectedRoute path="/" component={HomePage} />
       <Route path="/auth" component={AuthPage} />
+      <ProtectedRoute path="/snaplink" component={SnapLinkHomePage} />
+      <Route path="/snaplink/signup" component={SnapLinkSignupPage} />
+      <ProtectedRoute path="/snaplink/onboarding" component={SnapLinkOnboardingPage} />
 
       {/* Admin Routes */}
       <ProtectedRoute path="/users" component={AdminUsersPage} />

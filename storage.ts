@@ -1,4 +1,4 @@
-import { InsertUser, User, Task, Warning, Ban, SupportTicket, users, tasks, warnings, bans, supportTickets } from "@shared/schema";
+import { InsertUser, User, Task, Warning, Ban, SupportTicket, SnapLinkProfile, users, tasks, warnings, bans, supportTickets, snaplinkProfiles } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -10,6 +10,7 @@ const PostgresSessionStore = connectPg(session);
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getUsers(): Promise<User[]>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
@@ -38,6 +39,9 @@ export interface IStorage {
   getSupportTickets(): Promise<SupportTicket[]>;
   updateSupportTicket(id: number, data: Partial<SupportTicket>): Promise<SupportTicket>;
 
+  // SnapLink
+  createSnapLinkProfile(profile: Omit<SnapLinkProfile, "id">): Promise<SnapLinkProfile>;
+
   sessionStore: session.Store;
 }
 
@@ -58,6 +62,11 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
     return user;
   }
 
@@ -161,6 +170,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(supportTickets.id, id))
       .returning();
     return ticket;
+  }
+
+  async createSnapLinkProfile(profile: Omit<SnapLinkProfile, "id">): Promise<SnapLinkProfile> {
+    const [newProfile] = await db.insert(snaplinkProfiles).values(profile).returning();
+    return newProfile;
   }
 }
 
